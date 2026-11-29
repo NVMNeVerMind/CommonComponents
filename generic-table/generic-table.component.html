@@ -6,7 +6,10 @@
         <th *ngFor="let column of columns"
             [ngClass]="[column.isCenter ? 'text-center' : 'text-left']"
             class="py-4 px-6 text-sm font-semibold text-gray-600 whitespace-nowrap">
-          {{ column.label }}
+          <ng-container *ngIf="headerCellTemplate; else defaultHeaderCell">
+            <ng-container *ngTemplateOutlet="headerCellTemplate; context: { $implicit: column }"></ng-container>
+          </ng-container>
+          <ng-template #defaultHeaderCell>{{ column.label }}</ng-template>
         </th>
       </tr>
       </thead>
