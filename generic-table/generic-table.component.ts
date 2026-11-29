@@ -24,6 +24,7 @@ export class GenericTableComponent {
 
   @ContentChild('rowTemplate', {static: false}) rowTemplate: TemplateRef<any> | undefined;
   @ContentChild('mobileRowTemplate', {static: false}) mobileRowTemplate: TemplateRef<any> | undefined;
+  @ContentChild('headerCellTemplate', {static: false}) headerCellTemplate: TemplateRef<any> | undefined;
 
   @Input() addedClass: string = '';
 
