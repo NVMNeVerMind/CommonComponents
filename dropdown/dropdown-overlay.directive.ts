@@ -1,6 +1,6 @@
 import {Directive, EventEmitter, inject, NgZone, OnDestroy, OnInit, Output} from '@angular/core';
 import {DOCUMENT} from '@angular/common';
-import {CdkConnectedOverlay, ConnectedPosition, Overlay} from '@angular/cdk/overlay';
+import {CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition, Overlay} from '@angular/cdk/overlay';
 import {hasModifierKey} from '@angular/cdk/keycodes';
 import {Subscription} from 'rxjs';
 
@@ -32,7 +32,12 @@ export class DropdownOverlayDirective implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.subscriptions.add(this.connectedOverlay.overlayOutsideClick.subscribe(() => this.dismissed.emit()));
+    // The trigger is outside the overlay, so without this check its own toggle would reopen the panel.
+    this.subscriptions.add(this.connectedOverlay.overlayOutsideClick.subscribe(event => {
+      if (!this.isOnOrigin(event)) {
+        this.dismissed.emit();
+      }
+    }));
     this.subscriptions.add(this.connectedOverlay.overlayKeydown.subscribe(event => {
       if (event.key === 'Escape' && !hasModifierKey(event)) {
         event.preventDefault();
@@ -44,6 +49,11 @@ export class DropdownOverlayDirective implements OnInit, OnDestroy {
       this.ngZone.runOutsideAngular(() => this.document.addEventListener('scroll', this.reposition, true))));
     this.subscriptions.add(this.connectedOverlay.detach.subscribe(() =>
       this.document.removeEventListener('scroll', this.reposition, true)));
+  }
+
+  private isOnOrigin(event: MouseEvent): boolean {
+    const origin = this.connectedOverlay.origin;
+    return origin instanceof CdkOverlayOrigin && origin.elementRef.nativeElement.contains(event.target as Node);
   }
 
   ngOnDestroy(): void {
