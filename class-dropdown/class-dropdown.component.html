@@ -2,6 +2,8 @@
   <div class="relative w-full min-w-[300px]">
     <button
       type="button"
+      cdkOverlayOrigin
+      #origin="cdkOverlayOrigin"
       (click)="toggleDropdown()"
       class="w-full flex items-center justify-between px-4 py-2 bg-white border border-gray-300 rounded-lg text-left hover:border-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-all"
       [class.ring-2]="isDropdownOpen"
@@ -20,81 +22,83 @@
       ></lucide-icon>
     </button>
 
-    <div
-      *ngIf="isDropdownOpen"
-      class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden"
+    <ng-template
+      cdkConnectedOverlay
+      appDropdownOverlay
+      [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="isDropdownOpen"
+      (dismissed)="closeDropdown()"
     >
-      <div class="p-2 border-b border-gray-100 flex items-center gap-2">
-        <div class="relative flex-1">
-          <lucide-icon name="search" class="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></lucide-icon>
-          <input
-            type="text"
-            [(ngModel)]="classSearchTerm"
-            [ngModelOptions]="{standalone: true}"
-            (input)="filterYearlyClasses()"
-            placeholder="Rechercher une classe..."
-            class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-primary focus:border-primary outline-none"
-            (click)="$event.stopPropagation()"
-          />
-        </div>
-        <label
-          *ngIf="checkboxLabel"
-          class="flex items-center gap-1.5 text-sm text-gray-600 whitespace-nowrap cursor-pointer select-none"
-          (click)="$event.stopPropagation()"
-        >
-          <input
-            type="checkbox"
-            [checked]="checkboxChecked"
-            (change)="onCheckboxChange($event)"
-            class="w-4 h-4 rounded border-gray-300 accent-primary focus:ring-primary"
-          />
-          {{ checkboxLabel }}
-        </label>
-      </div>
-
-      <div class="max-h-48 overflow-y-auto">
-        <div
-          *ngIf="filteredYearlyClass.length === 0"
-          class="px-4 py-6 text-center text-gray-400"
-        >
-          <p class="text-sm">Aucune classe trouvée</p>
-        </div>
-
-        <button
-          *ngFor="let cls of filteredYearlyClass"
-          type="button"
-          (click)="selectClass(cls)"
-          class="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors"
-          [class.bg-primary/10]="selectedYearlyClass?.id === cls.id"
-          [class.text-primary]="selectedYearlyClass?.id === cls.id"
-        >
-          <div
-            class="w-6 h-6 rounded-md flex items-center justify-center"
-            [class.bg-primary/15]="selectedYearlyClass?.id === cls.id"
-            [class.bg-gray-100]="selectedYearlyClass?.id !== cls.id"
-          >
-            <lucide-icon
-              name="users"
-              class="w-3.5 h-3.5"
-              [class.text-primary]="selectedYearlyClass?.id === cls.id"
-              [class.text-gray-500]="selectedYearlyClass?.id !== cls.id"
-            ></lucide-icon>
+      <div
+        class="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden"
+        [style.width.px]="origin.elementRef.nativeElement.offsetWidth"
+      >
+        <div class="p-2 border-b border-gray-100 flex items-center gap-2">
+          <div class="relative flex-1">
+            <lucide-icon name="search" class="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></lucide-icon>
+            <input
+              type="text"
+              [(ngModel)]="classSearchTerm"
+              [ngModelOptions]="{standalone: true}"
+              (input)="filterYearlyClasses()"
+              placeholder="Rechercher une classe..."
+              class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+              (click)="$event.stopPropagation()"
+            />
           </div>
-          <span class="text-sm font-medium">{{ cls.value }}</span>
-          <lucide-icon
-            *ngIf="selectedYearlyClass?.id === cls.id"
-            name="check"
-            class="w-4 h-4 ml-auto text-primary"
-          ></lucide-icon>
-        </button>
-      </div>
-    </div>
+          <label
+            *ngIf="checkboxLabel"
+            class="flex items-center gap-1.5 text-sm text-gray-600 whitespace-nowrap cursor-pointer select-none"
+            (click)="$event.stopPropagation()"
+          >
+            <input
+              type="checkbox"
+              [checked]="checkboxChecked"
+              (change)="onCheckboxChange($event)"
+              class="w-4 h-4 rounded border-gray-300 accent-primary focus:ring-primary"
+            />
+            {{ checkboxLabel }}
+          </label>
+        </div>
 
-    <div
-      *ngIf="isDropdownOpen"
-      class="fixed inset-0 z-40"
-      (click)="closeDropdown()"
-    ></div>
+        <div class="max-h-48 overflow-y-auto">
+          <div
+            *ngIf="filteredYearlyClass.length === 0"
+            class="px-4 py-6 text-center text-gray-400"
+          >
+            <p class="text-sm">Aucune classe trouvée</p>
+          </div>
+
+          <button
+            *ngFor="let cls of filteredYearlyClass"
+            type="button"
+            (click)="selectClass(cls)"
+            class="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors"
+            [class.bg-primary/10]="selectedYearlyClass?.id === cls.id"
+            [class.text-primary]="selectedYearlyClass?.id === cls.id"
+          >
+            <div
+              class="w-6 h-6 rounded-md flex items-center justify-center"
+              [class.bg-primary/15]="selectedYearlyClass?.id === cls.id"
+              [class.bg-gray-100]="selectedYearlyClass?.id !== cls.id"
+            >
+              <lucide-icon
+                name="users"
+                class="w-3.5 h-3.5"
+                [class.text-primary]="selectedYearlyClass?.id === cls.id"
+                [class.text-gray-500]="selectedYearlyClass?.id !== cls.id"
+              ></lucide-icon>
+            </div>
+            <span class="text-sm font-medium">{{ cls.value }}</span>
+            <lucide-icon
+              *ngIf="selectedYearlyClass?.id === cls.id"
+              name="check"
+              class="w-4 h-4 ml-auto text-primary"
+            ></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </ng-template>
   </div>
 </div>
 

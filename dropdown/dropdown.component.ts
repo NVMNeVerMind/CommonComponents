@@ -9,7 +9,7 @@ import {SelectOption} from "../little-input/select.option";
   standalone: false,
   template: `
     <div class="relative">
-      <button type="button" (click)="toggleDropdown()"
+      <button type="button" cdkOverlayOrigin #origin="cdkOverlayOrigin" (click)="toggleDropdown()"
               class="w-full flex items-center justify-between gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-left hover:border-gray-400 focus:ring-2 focus:ring-primary focus:border-primary transition-all"
               [class.ring-2]="isVisible" [class.ring-primary]="isVisible" [class.border-primary]="isVisible">
         <span [class.text-gray-400]="!selectedOption" class="text-sm truncate">
@@ -20,33 +20,34 @@ import {SelectOption} from "../little-input/select.option";
                  [class.rotate-180]="isVisible"></ng-icon>
       </button>
 
-      <div *ngIf="isVisible"
-           class="absolute z-50 min-w-full w-max max-w-sm mt-1 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-        <div class="p-2 border-b border-gray-100">
-          <div class="relative">
-            <ng-icon hlm size="sm" name="lucideSearch"
-                     class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400"></ng-icon>
-            <input name="search" [(ngModel)]="searchString" (keyup)="matchString()" (click)="$event.stopPropagation()"
-                   [placeholder]="label + '…'" hlmInput
-                   class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-primary focus:border-primary outline-none bg-white"/>
+      <ng-template cdkConnectedOverlay appDropdownOverlay [cdkConnectedOverlayOrigin]="origin"
+                   [cdkConnectedOverlayOpen]="isVisible" (dismissed)="closeDropdown()">
+        <div class="w-max max-w-sm bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden"
+             [style.min-width.px]="origin.elementRef.nativeElement.offsetWidth">
+          <div class="p-2 border-b border-gray-100">
+            <div class="relative">
+              <ng-icon hlm size="sm" name="lucideSearch"
+                       class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400"></ng-icon>
+              <input name="search" [(ngModel)]="searchString" (keyup)="matchString()" (click)="$event.stopPropagation()"
+                     [placeholder]="label + '…'" hlmInput
+                     class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-primary focus:border-primary outline-none bg-white"/>
+            </div>
+          </div>
+
+          <div class="max-h-48 overflow-y-auto">
+            <div *ngIf="filteredOptions.length === 0" class="px-4 py-6 text-center text-gray-400">
+              <p class="text-sm">Aucun résultat</p>
+            </div>
+            <button *ngFor="let option of filteredOptions" type="button" (click)="changeValue(option)"
+                    class="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors whitespace-nowrap"
+                    [class.text-primary]="selectedOption?.id === option.id">
+              <span class="text-sm font-medium">{{ option.value }}</span>
+              <ng-icon *ngIf="selectedOption?.id === option.id" hlm size="sm" name="lucideCheck"
+                       class="ml-auto text-primary"></ng-icon>
+            </button>
           </div>
         </div>
-
-        <div class="max-h-48 overflow-y-auto">
-          <div *ngIf="filteredOptions.length === 0" class="px-4 py-6 text-center text-gray-400">
-            <p class="text-sm">Aucun résultat</p>
-          </div>
-          <button *ngFor="let option of filteredOptions" type="button" (click)="changeValue(option)"
-                  class="w-full flex items-center gap-2 px-4 py-2.5 text-left hover:bg-gray-50 transition-colors whitespace-nowrap"
-                  [class.text-primary]="selectedOption?.id === option.id">
-            <span class="text-sm font-medium">{{ option.value }}</span>
-            <ng-icon *ngIf="selectedOption?.id === option.id" hlm size="sm" name="lucideCheck"
-                     class="ml-auto text-primary"></ng-icon>
-          </button>
-        </div>
-      </div>
-
-      <div *ngIf="isVisible" class="fixed inset-0 z-40" (click)="closeDropdown()"></div>
+      </ng-template>
     </div>
   `,
 })
