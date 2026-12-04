@@ -14,6 +14,7 @@ import {RenewPasswordComponent} from "./renew-password/renew-password.component"
 import {ResetPasswordComponent} from "./reset-password/reset-password.component";
 import {H2Component} from "./h2/h2.component";
 import {DropdownComponent} from "./dropdown/dropdown.component";
+import {DropdownOverlayDirective} from "./dropdown/dropdown-overlay.directive";
 import {GenericTableComponent} from "./generic-table/generic-table.component";
 import {AudioInputComponent} from "./audio-input/audio-input.component";
 import {CGSComponent} from "./cgs/cgs.component";
@@ -57,6 +58,7 @@ export const ComponentsList = [
     RenewPasswordComponent,
     ResetPasswordComponent,
     DropdownComponent,
+    DropdownOverlayDirective,
     GenericTableComponent,
     AudioInputComponent,
     CGSComponent,
