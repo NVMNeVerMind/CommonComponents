@@ -13,12 +13,14 @@ import {NotificationService} from "../../services/notification/notification.serv
 export class RenewPasswordComponent implements OnInit {
     @Input() styleClass: string = 'teacher';
 
+    protected readonly Pages = Pages;
     private schoolId: string = '';
     private token: string = '';
 
     password: string = '';
     confirmPassword: string = '';
     protected isLoading: boolean = false;
+    protected linkStatus: 'checking' | 'usable' | 'expired' = 'checking';
     protected showPassword: boolean = false;
     protected showConfirmPassword: boolean = false;
 
@@ -36,9 +38,24 @@ export class RenewPasswordComponent implements OnInit {
             if (params['s'] && params['t']) {
                 this.schoolId = params['s']
                 this.token = params['t']
+                this.checkLink();
             } else {
                 this.router.navigateByUrl('/' + Pages.home);
             }
+        });
+    }
+
+    private checkLink() {
+        this.linkStatus = 'checking';
+        this.authService.checkResetToken(this.schoolId, this.token).subscribe({
+            next: ({valid}) => {
+                this.linkStatus = valid ? 'usable' : 'expired';
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.linkStatus = 'usable';
+                this.cdr.detectChanges();
+            },
         });
     }
 
