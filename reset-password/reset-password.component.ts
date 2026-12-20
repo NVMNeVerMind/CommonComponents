@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, Input, OnInit} from '@angular/core';
+import {ChangeDetectorRef, Component, Input} from '@angular/core';
 import {Router} from "@angular/router";
 import {AuthService} from "../../services/auth/auth.service";
 import {NotificationService} from "../../services/notification/notification.service";
@@ -10,8 +10,11 @@ import {Pages} from "../../app-routing.module";
     standalone: false,
     styleUrls: ['./reset-password.component.scss']
 })
-export class ResetPasswordComponent implements OnInit {
+export class ResetPasswordComponent {
     @Input() styleClass: string = 'teacher';
+
+    protected email: string;
+    protected isLoading: boolean = false;
 
     constructor(
         private readonly router: Router,
@@ -19,17 +22,21 @@ export class ResetPasswordComponent implements OnInit {
         private readonly notificationService: NotificationService,
         private readonly cdr: ChangeDetectorRef,
     ) {
+        this.email = this.emailFromLoginPage();
     }
 
-    ngOnInit(): void {
+    // history.state survives a reload and back/forward, so only trust it on an in-app navigation
+    private emailFromLoginPage(): string {
+        const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation;
+        if (navigation?.trigger !== 'imperative' || !navigation.previousNavigation) return '';
+        const email = navigation.extras.state?.['email'];
+        return typeof email === 'string' ? email : '';
     }
-
-    protected email: string = '';
-    protected isLoading: boolean = false;
 
     reset() {
         if (this.email.trim().length == 0) {
             this.notificationService.notify('Veuillez entrer un email valide', true);
+            return;
         }
         this.isLoading = true;
         this.authService.resetPassword(this.email).subscribe({
