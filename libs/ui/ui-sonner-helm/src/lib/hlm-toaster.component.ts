@@ -66,10 +66,10 @@ export class HlmToasterComponent {
 		classes: {
 			toast:
 				'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
-			title: 'group-data-[type=error]:!text-destructive',
+			title: 'group-data-[type=error]:!text-destructive group-data-[type=success]:!text-green-700',
 			description: 'group-[.toast]:text-muted-foreground',
 			actionButton:
-				'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-data-[type=error]:!bg-destructive group-data-[type=error]:!text-destructive-foreground',
+				'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-data-[type=error]:!bg-destructive group-data-[type=error]:!text-destructive-foreground group-data-[type=success]:!bg-green-700 group-data-[type=success]:!text-white',
 			cancelButton: 'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
 		},
 	});

@@ -2,7 +2,8 @@ import {ChangeDetectorRef, Component, Input, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {Pages} from "../../app-routing.module";
 import {AuthService} from "../../services/auth/auth.service";
-import {NotificationService} from "../../services/notification/notification.service";
+import {NotificationService} from "../notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
 
 @Component({
     selector: 'app-renew-password',
@@ -29,6 +30,7 @@ export class RenewPasswordComponent implements OnInit {
         private readonly router: Router,
         private readonly authService: AuthService,
         private readonly notificationService: NotificationService,
+        private readonly httpErrorInterceptor: HttpErrorInterceptor,
         private readonly cdr: ChangeDetectorRef,
     ) {
     }
@@ -61,11 +63,11 @@ export class RenewPasswordComponent implements OnInit {
 
     private verifyPassword() {
         if (this.password.trim().length <= 5 && this.confirmPassword.trim().length <= 5) {
-            this.notificationService.notify('Veuillez entrer un mot de passe de plus de 5 caractères', true);
+            this.notificationService.notifyError('Veuillez entrer un mot de passe de plus de 5 caractères');
             return false;
         }
         if (this.password != this.confirmPassword) {
-            this.notificationService.notify('Les mots de passe ne correspondent pas', true);
+            this.notificationService.notifyError('Les mots de passe ne correspondent pas');
             return false;
         }
         return true;
@@ -80,12 +82,12 @@ export class RenewPasswordComponent implements OnInit {
                         this.notificationService.notify('Mot de passe modifié avec succès')
                         this.router.navigate(['/', Pages.login])
                     } else {
-                        this.notificationService.notify('Impossible de modifier votre mot de passe avec le lien fourni', true)
+                        this.notificationService.notifyError('Impossible de modifier votre mot de passe avec le lien fourni')
                     }
                     this.cdr.detectChanges();
                 },
                 error: (error => {
-                    this.notificationService.notify(error.error.message, true)
+                    this.httpErrorInterceptor.interceptError(error);
                     this.isLoading = false;
                     this.cdr.detectChanges();
                 }),

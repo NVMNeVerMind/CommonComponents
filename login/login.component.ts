@@ -2,7 +2,9 @@ import {ChangeDetectorRef, Component, Input} from '@angular/core';
 import {AuthService} from "../../services/auth/auth.service";
 import {Credentials} from "../../services/auth/credentials";
 import {User} from "../../services/user/user";
-import {NotificationService} from "../../services/notification/notification.service";
+import {NotificationService} from "../notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
+import {errorStatus} from "../http-error/error-message";
 import {Router} from "@angular/router";
 import {Pages} from "../../app-routing.module";
 
@@ -26,6 +28,7 @@ export class LoginComponent {
   constructor(
     private readonly authService: AuthService,
     private readonly notification: NotificationService,
+    private readonly httpErrorInterceptor: HttpErrorInterceptor,
     private readonly router: Router,
     private readonly cdr: ChangeDetectorRef,
   ) {
@@ -33,7 +36,7 @@ export class LoginComponent {
 
   connect() {
     if (this.credentials.email.trim().length == 0 && this.credentials.password.trim().length <= 5) {
-      this.notification.notify('Veuillez entrer un email et un mot de passe valide', true)
+      this.notification.notifyError('Veuillez entrer un email et un mot de passe valide')
       return
     }
     this.isLoading = true;
@@ -46,8 +49,12 @@ export class LoginComponent {
           }
           this.cdr.detectChanges();
         },
-        error: (_) => {
-          this.notification.notify('Identifiants incorrects', true);
+        error: (error) => {
+          if (errorStatus(error) === 401) {
+            this.notification.notifyError('Identifiants incorrects');
+          } else {
+            this.httpErrorInterceptor.interceptError(error);
+          }
           this.cdr.detectChanges();
         }
       }).add(() => {
@@ -55,7 +62,7 @@ export class LoginComponent {
         this.cdr.detectChanges();
       });
     } catch (error) {
-        this.notification.notify('Une erreur est survenue lors de la connexion', true);
+        this.notification.notifyError('Une erreur est survenue lors de la connexion');
     }
   }
 
