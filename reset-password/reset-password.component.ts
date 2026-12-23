@@ -2,6 +2,7 @@ import {ChangeDetectorRef, Component, Input} from '@angular/core';
 import {Router} from "@angular/router";
 import {AuthService} from "../../services/auth/auth.service";
 import {NotificationService} from "../../services/notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
 import {Pages} from "../../app-routing.module";
 
 @Component({
@@ -20,6 +21,7 @@ export class ResetPasswordComponent {
         private readonly router: Router,
         private readonly authService: AuthService,
         private readonly notificationService: NotificationService,
+        private readonly httpErrorInterceptor: HttpErrorInterceptor,
         private readonly cdr: ChangeDetectorRef,
     ) {
         this.email = this.emailFromLoginPage();
@@ -46,7 +48,7 @@ export class ResetPasswordComponent {
                 this.cdr.detectChanges();
             },
             error: (err) => {
-                this.notificationService.notify(err.error.message, true);
+                this.httpErrorInterceptor.interceptError(err);
                 this.isLoading = false;
                 this.cdr.detectChanges();
             }

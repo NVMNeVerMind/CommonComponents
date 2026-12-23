@@ -3,6 +3,8 @@ import {AuthService} from "../../services/auth/auth.service";
 import {Credentials} from "../../services/auth/credentials";
 import {User} from "../../services/user/user";
 import {NotificationService} from "../../services/notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
+import {errorStatus} from "../http-error/error-message";
 import {Router} from "@angular/router";
 import {Pages} from "../../app-routing.module";
 
@@ -26,6 +28,7 @@ export class LoginComponent {
   constructor(
     private readonly authService: AuthService,
     private readonly notification: NotificationService,
+    private readonly httpErrorInterceptor: HttpErrorInterceptor,
     private readonly router: Router,
     private readonly cdr: ChangeDetectorRef,
   ) {
@@ -46,8 +49,12 @@ export class LoginComponent {
           }
           this.cdr.detectChanges();
         },
-        error: (_) => {
-          this.notification.notify('Identifiants incorrects', true);
+        error: (error) => {
+          if (errorStatus(error) === 401) {
+            this.notification.notify('Identifiants incorrects', true);
+          } else {
+            this.httpErrorInterceptor.interceptError(error);
+          }
           this.cdr.detectChanges();
         }
       }).add(() => {

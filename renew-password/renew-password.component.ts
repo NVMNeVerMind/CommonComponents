@@ -3,6 +3,7 @@ import {ActivatedRoute, Router} from "@angular/router";
 import {Pages} from "../../app-routing.module";
 import {AuthService} from "../../services/auth/auth.service";
 import {NotificationService} from "../../services/notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
 
 @Component({
     selector: 'app-renew-password',
@@ -29,6 +30,7 @@ export class RenewPasswordComponent implements OnInit {
         private readonly router: Router,
         private readonly authService: AuthService,
         private readonly notificationService: NotificationService,
+        private readonly httpErrorInterceptor: HttpErrorInterceptor,
         private readonly cdr: ChangeDetectorRef,
     ) {
     }
@@ -85,7 +87,7 @@ export class RenewPasswordComponent implements OnInit {
                     this.cdr.detectChanges();
                 },
                 error: (error => {
-                    this.notificationService.notify(error.error.message, true)
+                    this.httpErrorInterceptor.interceptError(error);
                     this.isLoading = false;
                     this.cdr.detectChanges();
                 }),

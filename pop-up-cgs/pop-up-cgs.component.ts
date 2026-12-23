@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {Pages} from "../../app-routing.module";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {AuthService} from "../../services/auth/auth.service";
-import {NotificationService} from "../../services/notification/notification.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
 import {Router} from "@angular/router";
 
 @Component({
@@ -16,7 +16,7 @@ export class PopUpCgsComponent {
 
   constructor(
     private readonly authService: AuthService,
-    private readonly notificationService: NotificationService,
+    private readonly httpErrorInterceptor: HttpErrorInterceptor,
     private readonly router: Router) {
   }
 
@@ -36,8 +36,8 @@ export class PopUpCgsComponent {
         this.acceptCGSFormGroup = this.emptyFormCGS();
         this.authService.setIsCgsAccepted();
         this.router.navigate(['/' + Pages.home]);
-      }, error: () => {
-        this.notificationService.notify('Une erreur est survenue', true);
+      }, error: (error) => {
+        this.httpErrorInterceptor.interceptError(error);
       }
     })
   }

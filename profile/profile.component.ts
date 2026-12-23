@@ -1,5 +1,7 @@
 import {ChangeDetectorRef, Component, OnInit} from '@angular/core';
 import {AuthService} from "../../services/auth/auth.service";
+import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
+import {isWrongCredentials} from "../http-error/error-message";
 import {Router} from "@angular/router";
 import {Pages} from "../../app-routing.module";
 
@@ -27,6 +29,7 @@ export class ProfileComponent implements OnInit {
 
     constructor(
         private readonly authService: AuthService,
+        private readonly httpErrorInterceptor: HttpErrorInterceptor,
         private readonly router: Router,
         private readonly cdr: ChangeDetectorRef,
     ) {
@@ -102,12 +105,12 @@ export class ProfileComponent implements OnInit {
                 this.confirmPassword = '';
                 this.cdr.detectChanges();
             },
-            error: (error: { status: number }) => {
+            error: (error) => {
                 this.isLoading = false;
-                if (error.status === 401) {
+                if (isWrongCredentials(error)) {
                     this.errorMessage = 'Mot de passe actuel incorrect';
                 } else {
-                    this.errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+                    this.httpErrorInterceptor.interceptError(error);
                 }
                 this.cdr.detectChanges();
             }
@@ -121,8 +124,8 @@ export class ProfileComponent implements OnInit {
                 this.successMessage = 'Un email de réinitialisation vous a été envoyé.';
                 this.cdr.detectChanges();
             },
-            error: () => {
-                this.errorMessage = 'Impossible d\'envoyer l\'email. Réessayez plus tard.';
+            error: (error) => {
+                this.httpErrorInterceptor.interceptError(error, undefined, "L'email n'a pas pu être envoyé. Réessayez plus tard.");
                 this.cdr.detectChanges();
             }
         });
