@@ -5,12 +5,8 @@ import {ExternalToast, toast} from 'ngx-sonner';
   providedIn: 'root'
 })
 export class NotificationService {
-  notify(message: string, isWarning: boolean = false) {
-    if (isWarning) {
-      this.notifyError(message);
-    } else {
-      toast.success('Succès', this.options(message));
-    }
+  notify(message: string) {
+    toast.success('Succès', this.options(message));
   }
 
   notifyError(message: string) {

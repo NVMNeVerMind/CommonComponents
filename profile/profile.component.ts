@@ -125,7 +125,7 @@ export class ProfileComponent implements OnInit {
                 this.cdr.detectChanges();
             },
             error: (error) => {
-                this.httpErrorInterceptor.interceptError(error, undefined, "L'email n'a pas pu être envoyé. Réessayez plus tard.");
+                this.httpErrorInterceptor.reportError(error, "L'email n'a pas pu être envoyé. Réessayez plus tard.");
                 this.cdr.detectChanges();
             }
         });

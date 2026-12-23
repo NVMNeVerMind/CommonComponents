@@ -1,7 +1,7 @@
 import {ChangeDetectorRef, Component, Input} from '@angular/core';
 import {Router} from "@angular/router";
 import {AuthService} from "../../services/auth/auth.service";
-import {NotificationService} from "../../services/notification/notification.service";
+import {NotificationService} from "../notification/notification.service";
 import {HttpErrorInterceptor} from "../../utils/http-error.interceptor";
 import {Pages} from "../../app-routing.module";
 
@@ -37,7 +37,7 @@ export class ResetPasswordComponent {
 
     reset() {
         if (this.email.trim().length == 0) {
-            this.notificationService.notify('Veuillez entrer un email valide', true);
+            this.notificationService.notifyError('Veuillez entrer un email valide');
             return;
         }
         this.isLoading = true;

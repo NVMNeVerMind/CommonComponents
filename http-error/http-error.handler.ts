@@ -8,7 +8,7 @@ import {ErrorMessages, SESSION_EXPIRED_MESSAGE} from './error-messages';
 
 export abstract class HttpErrorHandler {
   protected readonly notificationService = inject(NotificationService);
-  protected readonly authService = inject(AuthService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   protected abstract readonly messages: ErrorMessages;
@@ -20,6 +20,10 @@ export abstract class HttpErrorHandler {
     }
     this.notifyFailure(error, actionMessage);
     handler(error);
+  }
+
+  reportError(error: any, actionMessage: string = '') {
+    this.interceptError(error, undefined, actionMessage);
   }
 
   protected notifyFailure(error: any, actionMessage: string) {
