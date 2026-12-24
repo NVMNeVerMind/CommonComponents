@@ -47,15 +47,15 @@ describe('Maintenance page', () => {
     fixture.detectChanges();
     return fixture.nativeElement.textContent.includes(PAGE_TITLE);
   };
-  const failWith = (url: string, status: number) => status === 0
-    ? backend.expectOne(url).error(new ProgressEvent('error'))
-    : backend.expectOne(url).flush(null, {status, statusText: 'Failure'});
+  const failWith = (url: string, status: number, method?: string) => {
+    const request = backend.expectOne({url, method});
+    if (status === 0) request.error(new ProgressEvent('error'));
+    else request.flush(null, {status, statusText: 'Failure'});
+  };
   const answerHealth = () => backend.expectOne(HEALTH).flush('{"status":"OK"}');
   const failHealth = (siteStatus = 200) => {
     failWith(HEALTH, 0);
-    const site = backend.expectOne({method: 'HEAD', url: document.baseURI});
-    if (siteStatus === 0) site.error(new ProgressEvent('error'));
-    else site.flush(null, {status: siteStatus, statusText: 'Site'});
+    failWith(document.baseURI, siteStatus, 'HEAD');
   };
   const openSite = (url = '/list') => {
     router.navigateByUrl(url);
@@ -63,9 +63,9 @@ describe('Maintenance page', () => {
     fixture = TestBed.createComponent(MaintenanceComponent);
     fixture.detectChanges();
   };
-  const openHealthySite = (url = '/list') => {
-    openSite(url);
-    if (url !== '/exam') answerHealth();
+  const openHealthySite = () => {
+    openSite();
+    answerHealth();
   };
   const read = () => http.get(`${API}/exams`).subscribe({next, error});
   const save = () => http.post(`${API}/exams`, {}).subscribe({next, error});
@@ -275,7 +275,7 @@ describe('Maintenance page', () => {
   }));
 
   it('never checks nor opens during an exam', fakeAsync(() => {
-    openHealthySite('/exam');
+    openSite('/exam');
     save();
     failWith(`${API}/exams`, 0);
 

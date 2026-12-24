@@ -15,9 +15,9 @@ import {
   ReplaySubject,
   share,
   Subject,
-  Subscription,
   switchMap,
   take,
+  takeUntil,
   timeout,
 } from 'rxjs';
 import {NETWORK_ERROR} from '../http-error/error-messages';
@@ -45,7 +45,6 @@ export class MaintenanceService {
   private readonly manualChecks = new Subject<void>();
   private readonly closed = new Subject<void>();
   private pendingCheck?: Observable<boolean>;
-  private polling?: Subscription;
 
   constructor() {
     this.router.events
@@ -73,15 +72,14 @@ export class MaintenanceService {
   private open() {
     if (this.isActive()) return;
     this.isActive.set(true);
-    this.polling = merge(interval(CHECK_INTERVAL_MS), this.manualChecks).pipe(
+    merge(interval(CHECK_INTERVAL_MS), this.manualChecks).pipe(
       exhaustMap(() => this.isApiDown()),
       filter(isDown => !isDown),
-      take(1),
+      takeUntil(this.closed),
     ).subscribe(() => this.close());
   }
 
   private close() {
-    this.polling?.unsubscribe();
     this.isActive.set(false);
     this.closed.next();
   }
