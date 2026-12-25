@@ -36,6 +36,20 @@ import {NgxSonnerToaster, type ToasterProps} from 'ngx-sonner';
 			background: hsl(var(--destructive));
 			color: hsl(var(--destructive-foreground));
 		}
+
+		/* Teal is --secondary for teachers and admins but --primary for students */
+		[data-rich-colors=true] [data-sonner-toast][data-type=success],
+		[data-rich-colors=true] [data-sonner-toast][data-type=success] [data-close-button] {
+			--toast-teal: hsl(177 44% 40%);
+			--success-bg: hsl(0 0% 98%);
+			--success-border: var(--toast-teal);
+			--success-text: var(--toast-teal);
+		}
+
+		[data-rich-colors=true] [data-sonner-toast][data-type=success] [data-button] {
+			background: var(--toast-teal);
+			color: hsl(0 0% 98%);
+		}
 	`,
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -66,10 +80,10 @@ export class HlmToasterComponent {
 		classes: {
 			toast:
 				'group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg',
-			title: 'group-data-[type=error]:!text-destructive group-data-[type=success]:!text-green-700',
+			title: 'group-data-[type=error]:!text-destructive',
 			description: 'group-[.toast]:text-muted-foreground',
 			actionButton:
-				'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-data-[type=error]:!bg-destructive group-data-[type=error]:!text-destructive-foreground group-data-[type=success]:!bg-green-700 group-data-[type=success]:!text-white',
+				'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground group-data-[type=error]:!bg-destructive group-data-[type=error]:!text-destructive-foreground',
 			cancelButton: 'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
 		},
 	});
